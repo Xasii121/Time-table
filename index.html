@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554"><title>A/L 2027 Study Planner</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--bg:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#172554,#1d4ed8);color:white;padding:26px 18px 34px}.wrap,main{max-width:960px;margin:auto}
+h1{font-size:clamp(25px,4vw,36px);margin:0 0 6px}.sub{color:#dbeafe;margin:0}.date{background:#ffffff20;border:1px solid #ffffff40;padding:10px 13px;border-radius:12px}
+.headrow,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.headrow{max-width:960px;margin:auto}
+main{padding:0 15px;margin-top:-15px}.tabs{display:flex;gap:8px;margin-bottom:15px;flex-wrap:wrap}
+button,input{font:inherit}button{cursor:pointer}.tab,.day{background:white;border:1px solid var(--line);padding:10px 14px;border-radius:10px;color:#475569;font-weight:650}.tab.active{background:var(--navy);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:19px;margin-bottom:15px;box-shadow:0 7px 22px #0f172a08}
+h2{font-size:20px;margin:0}.muted{font-size:13px;color:var(--muted)}
+input[type=date],input[type=text],input[type=time]{padding:10px;border:1px solid #cbd5e1;border-radius:9px;min-width:0}
+.primary{background:var(--blue);border:0;color:white;padding:10px 14px;border-radius:9px;font-weight:700}.soft{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;padding:9px 12px;border-radius:9px;font-weight:650}.remove{background:#fff1f2;color:#be123c;border:1px solid #fecdd3;padding:6px 9px;border-radius:8px}
+.progress{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:13px 0 7px}.fill{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#22c55e)}
+.stats{display:flex;gap:18px;color:var(--muted);font-size:14px}.stats strong{color:var(--ink)}
+ul{list-style:none;padding:0;margin:14px 0 0}.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f1f5f9}.task:last-child{border:0}.task input{width:19px;height:19px;accent-color:#15803d}.task span{flex:1;overflow-wrap:anywhere}.task.done span{text-decoration:line-through;color:#94a3b8}
+.add{display:flex;gap:8px;margin-top:14px}.add input[type=text]{flex:1}.daybar{display:flex;gap:7px;overflow-x:auto;padding:14px 0}.day.active{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}
+table{width:100%;border-collapse:collapse;margin-top:12px}td,th{text-align:left;padding:11px 8px;border-bottom:1px solid #edf2f7;font-size:14px}th{color:var(--muted);font-size:12px;text-transform:uppercase}td:first-child{width:100px;font-weight:650;color:#475569}tr.checked td:nth-child(2){text-decoration:line-through;color:#94a3b8}td input{width:18px;height:18px;accent-color:#15803d}
+.hidden{display:none}.foot{text-align:center;color:#94a3b8;font-size:12px;padding:12px}
+@media(max-width:560px){.panel{padding:15px}.add{flex-wrap:wrap}.add input[type=text]{min-width:100%}td,th{padding:9px 4px}}
+</style></head><body>
+<header><div class="headrow"><div><h1>My A/L 2027 Study Planner</h1><p class="sub">Small steps every day. Keep going.</p></div><div class="date" id="today"></div></div></header>
+<main>
+<div class="tabs"><button class="tab active" data-tab="todo">✓ Daily To-do</button><button class="tab" data-tab="timetable">◷ Timetable</button></div>
+<section id="todo">
+<div class="panel"><div class="row"><h2>Today's tasks</h2><input type="date" id="date"></div>
+<div class="progress"><div class="fill" id="fill"></div></div><div class="stats"><span><strong id="done">0</strong> completed</span><span><strong id="left">0</strong> remaining</span><span><strong id="pct">0%</strong> done</span></div>
+<ul id="tasks"></ul><form class="add" id="taskForm"><input id="taskInput" type="text" placeholder="Add another task…" maxlength="120" required><button class="primary">+ Add task</button></form></div>
+<div class="panel"><div class="row"><h2>Daily focus checklist</h2><span class="muted">Suggested routine</span></div><p class="muted">Change the list above to fit your tuition classes and study goals.</p><button class="soft" id="resetTasks">Restore suggested tasks for this date</button></div>
+</section>
+<section id="timetable" class="hidden"><div class="panel">
+<div class="row"><h2>Weekly timetable</h2><span class="muted">Tick each session when finished</span></div><div class="daybar" id="days"></div>
+<div class="row"><div><strong id="dayTitle"></strong><div class="muted" id="dayProgress"></div></div><button class="soft" id="resetDay">Restore this day's timetable</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Study session</th><th>Done</th></tr></thead><tbody id="slots"></tbody></table></div>
+<form class="add" id="slotForm"><input type="time" id="slotTime" required><input type="text" id="slotName" placeholder="Add a study session…" maxlength="100" required><button class="primary">+ Add session</button></form>
+<p class="muted">Changes and checkmarks save automatically in this browser.</p>
+</div></section><div class="foot">Made for your A/L 2027 journey · Saved on this device</div>
+</main>
+<script>
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const tasksDefault=['Combined Maths — theory / lesson','Combined Maths — independent problem solving','Physics — theory and short notes','Physics — numerical questions','Chemistry — theory and reactions','Chemistry — calculations and structured questions','Review mistakes and recall today’s key points'];
+const scheduleDefault=[['05:30','Combined Maths — theory'],['07:30','Breakfast / rest'],['08:00','Combined Maths — problem solving'],['10:00','Short break'],['10:30','Physics — theory / online lesson'],['12:30','Lunch / rest'],['13:30','Physics — numerical questions'],['15:00','Break'],['15:30','Chemistry — theory and calculations'],['17:30','Rest / exercise'],['18:30','Chemistry — reactions and revision'],['19:30','Daily recall / plan tomorrow']];
+const KEY='al2027planner_v1';let data={tasks:{},schedule:{}};try{data={...data,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));const localDate=d=>{let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const date=document.getElementById('date');date.value=localDate(new Date());document.getElementById('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function getTasks(){let k=date.value;if(!data.tasks[k])data.tasks[k]=tasksDefault.map((t,i)=>({id:'d'+i,text:t,done:false}));return data.tasks[k]}
+function renderTasks(){let arr=getTasks(),ul=document.getElementById('tasks');ul.innerHTML='';arr.forEach(t=>{let li=document.createElement('li');li.className='task'+(t.done?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.addEventListener('change',()=>{t.done=cb.checked;save();renderTasks()});let sp=document.createElement('span');sp.textContent=t.text;let rm=document.createElement('button');rm.className='remove';rm.textContent='Remove';rm.onclick=()=>{data.tasks[date.value]=arr.filter(x=>x.id!==t.id);save();renderTasks()};li.append(cb,sp,rm);ul.append(li)});
+let n=arr.filter(x=>x.done).length,p=arr.length?Math.round(n/arr.length*100):0;document.getElementById('done').textContent=n;document.getElementById('left').textContent=arr.length-n;document.getElementById('pct').textContent=p+'%';document.getElementById('fill').style.width=p+'%';save()}
+date.onchange=renderTasks;document.getElementById('taskForm').onsubmit=e=>{e.preventDefault();let v=document.getElementById('taskInput'),s=v.value.trim();if(s){getTasks().push({id:'u'+Date.now(),text:s,done:false});v.value='';save();renderTasks()}};
+document.getElementById('resetTasks').onclick=()=>{data.tasks[date.value]=tasksDefault.map((t,i)=>({id:'d'+i,text:t,done:false}));save();renderTasks()};
+let selected=days[(new Date().getDay()+6)%7];function getSlots(){if(!data.schedule[selected])data.schedule[selected]=scheduleDefault.map((s,i)=>({id:'s'+i,time:s[0],name:s[1],done:false}));return data.schedule[selected]}
+function renderDays(){let box=document.getElementById('days');box.innerHTML='';days.forEach(d=>{let b=document.createElement('button');b.className='day'+(d===selected?' active':'');b.textContent=d.slice(0,3);b.onclick=()=>{selected=d;renderDays();renderSlots()};box.append(b)})}
+function renderSlots(){let arr=getSlots().sort((a,b)=>a.time.localeCompare(b.time)),body=document.getElementById('slots');body.innerHTML='';document.getElementById('dayTitle').textContent=selected;arr.forEach(s=>{let tr=document.createElement('tr');if(s.done)tr.className='checked';let time=document.createElement('td');time.textContent=s.time;let name=document.createElement('td');name.textContent=s.name;let cell=document.createElement('td'),cb=document.createElement('input');cb.type='checkbox';cb.checked=s.done;cb.onchange=()=>{s.done=cb.checked;save();renderSlots()};let rm=document.createElement('button');rm.className='remove';rm.textContent='×';rm.title='Remove session';rm.style.marginLeft='8px';rm.onclick=()=>{data.schedule[selected]=arr.filter(x=>x.id!==s.id);save();renderSlots()};cell.append(cb,rm);tr.append(time,name,cell);body.append(tr)});let n=arr.filter(s=>s.done).length;document.getElementById('dayProgress').textContent=`${n} of ${arr.length} sessions completed`;save()}
+document.getElementById('slotForm').onsubmit=e=>{e.preventDefault();let time=document.getElementById('slotTime').value,name=document.getElementById('slotName').value.trim();if(time&&name){getSlots().push({id:'u'+Date.now(),time,name,done:false});document.getElementById('slotName').value='';save();renderSlots()}};
+document.getElementById('resetDay').onclick=()=>{data.schedule[selected]=scheduleDefault.map((s,i)=>({id:'s'+i,time:s[0],name:s[1],done:false}));save();renderSlots()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('todo').classList.toggle('hidden',b.dataset.tab!=='todo');document.getElementById('timetable').classList.toggle('hidden',b.dataset.tab!=='timetable')});
+renderTasks();renderDays();renderSlots();
+</script></body></html>
